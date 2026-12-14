@@ -1,4 +1,25 @@
 const Vivienda = require('./Vivienda');
+const { randomBytes, scryptSync, timingSafeEqual } = require('node:crypto');
+
+const PARAMETROS_HASH = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+
+function generarHash(password, salt) {
+    const hash = scryptSync(password, salt, 64, PARAMETROS_HASH).toString('hex');
+    return 'scrypt:16384:8:1:' + salt.toString('hex') + ':' + hash;
+}
+
+function verificarHash(password, almacenado) {
+    const partes = almacenado.split(':');
+    if (partes.length !== 6 || partes[0] !== 'scrypt') return false;
+    const [, n, r, p, saltHex, hashHex] = partes;
+    if (Number(n) !== 16384 || Number(r) !== 8 || Number(p) !== 1 ||
+        !/^[a-f0-9]{32}$/i.test(saltHex) || !/^[a-f0-9]{128}$/i.test(hashHex)) return false;
+
+    const salt = Buffer.from(saltHex, 'hex');
+    const esperado = Buffer.from(hashHex, 'hex');
+    const calculado = scryptSync(password, salt, esperado.length, PARAMETROS_HASH);
+    return timingSafeEqual(calculado, esperado);
+}
 
 /**
  * Usuario de Ubikate.
@@ -12,12 +33,38 @@ class Usuario {
     constructor(idUsuario, email, password) {
         this.idUsuario = idUsuario;
         this.email = email;
-        this.password = password;
+        this.password = Usuario.esHashValido(password)
+            ? password
+            : Usuario.crearHashPassword(password);
         this.favoritos = []; // List<Vivienda>
     }
 
-    registrar() { return true; } // TODO: persistir en BD (hash de contraseña)
-    login(user, pass) { return true; } // TODO: validar contra BD (comparar hash)
+    static crearHashPassword(password) {
+        if (typeof password !== 'string' || password.length === 0) {
+            throw new TypeError('La contraseña debe ser una cadena no vacía');
+        }
+        return generarHash(password, randomBytes(16));
+    }
+
+    static esHashValido(password) {
+        return typeof password === 'string' &&
+            /^scrypt:16384:8:1:[a-f0-9]{32}:[a-f0-9]{128}$/i.test(password);
+    }
+
+    registrar() {
+        return Usuario.esHashValido(this.password);
+    }
+
+    login(user, pass) {
+        if (typeof user !== 'string' || typeof pass !== 'string' ||
+            user.length === 0 || pass.length === 0 ||
+            user.trim().toLowerCase() !== this.email.trim().toLowerCase()) return false;
+        try {
+            return verificarHash(pass, this.password);
+        } catch {
+            return false;
+        }
+    }
 
     agregarFavorito(vivienda) {
         if (!(vivienda instanceof Vivienda)) {
