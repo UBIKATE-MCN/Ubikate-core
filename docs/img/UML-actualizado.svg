@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="1060" viewBox="0 0 1340 1060" role="img" aria-labelledby="titulo descripcion">
+  <title id="titulo">Diagrama de clases actual de UBIKATE</title>
+  <desc id="descripcion">Modelo JavaScript actual con Usuario, Vivienda y Distrito, además de los dos servicios cuyo comportamiento aún es de ejemplo.</desc>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#547285"/></marker>
+    <marker id="diamante" viewBox="0 0 14 14" refX="7" refY="7" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1 7 L 7 1 L 13 7 L 7 13 z" fill="#ffffff" stroke="#547285" stroke-width="1.5"/></marker>
+    <style>
+      text{font-family:"Segoe UI",Arial,sans-serif;fill:#203442}.titulo{font-size:30px;font-weight:700}.subtitulo{font-size:16px;fill:#5a6e79}.cabecera{font-size:21px;font-weight:700;fill:#143d52}.cuerpo{font-size:15px}.metodo{font-size:14px}.nota{font-size:14px;fill:#536b78}.caja{fill:#fff;stroke:#8ca3af;stroke-width:1.5}.head{fill:#dcebf1}.linea{stroke:#547285;stroke-width:2;fill:none}.uso{stroke-dasharray:8 6}
+    </style>
+  </defs>
+  <rect width="1340" height="1060" fill="#f5f8fa"/>
+  <text class="titulo" x="48" y="48">UBIKATE · Diagrama de clases actualizado</text>
+  <text class="subtitulo" x="48" y="76">Estado del código en la rama de cierre técnico · 14/12/2026</text>
+
+  <!-- Relaciones entre las clases del dominio -->
+  <path class="linea" d="M 415 235 H 475" marker-end="url(#flecha)"/>
+  <path class="linea" d="M 845 235 H 880" marker-end="url(#diamante)"/>
+
+  <!-- Usuario -->
+  <g transform="translate(45 112)">
+    <rect class="caja" width="370" height="394" rx="8"/>
+    <path class="head" d="M8 0 H362 Q370 0 370 8 V44 H0 V8 Q0 0 8 0Z"/>
+    <text class="cabecera" x="18" y="30">Usuario</text>
+    <path stroke="#d7e1e6" d="M0 44 H370 M0 204 H370"/>
+    <text class="cuerpo" x="18" y="72">+ idUsuario: number</text>
+    <text class="cuerpo" x="18" y="98">+ email: string</text>
+    <text class="cuerpo" x="18" y="124">+ password: hash scrypt</text>
+    <text class="cuerpo" x="18" y="150">+ favoritos: Vivienda[]</text>
+    <text class="metodo" x="18" y="232">+ crearHashPassword(password): string</text>
+    <text class="metodo" x="18" y="259">+ registrar(): boolean (valida hash)</text>
+    <text class="metodo" x="18" y="286">+ login(user, pass): boolean</text>
+    <text class="metodo" x="18" y="313">+ agregarFavorito(vivienda): void</text>
+    <text class="metodo" x="18" y="340">+ eliminarFavorito(vivienda): void</text>
+    <text class="metodo" x="18" y="367">+ toJSON(): object (omite password)</text>
+  </g>
+
+  <!-- Vivienda -->
+  <g transform="translate(475 112)">
+    <rect class="caja" width="370" height="316" rx="8"/>
+    <path class="head" d="M8 0 H362 Q370 0 370 8 V44 H0 V8 Q0 0 8 0Z"/>
+    <text class="cabecera" x="18" y="30">Vivienda</text>
+    <path stroke="#d7e1e6" d="M0 44 H370 M0 186 H370"/>
+    <text class="cuerpo" x="18" y="72">+ idVivienda: number</text>
+    <text class="cuerpo" x="18" y="98">+ direccion: string</text>
+    <text class="cuerpo" x="18" y="124">+ precio: number</text>
+    <text class="cuerpo" x="18" y="150">+ m2: number</text>
+    <text class="cuerpo" x="18" y="174">+ distrito: Distrito</text>
+    <text class="metodo" x="18" y="216">+ getDistrito(): Distrito</text>
+    <text class="metodo" x="18" y="243">+ setDistrito(distrito): void</text>
+    <text class="metodo" x="18" y="270">+ getDetalles(): string</text>
+    <text class="metodo" x="18" y="297">+ toJSON(): object</text>
+  </g>
+
+  <!-- Distrito -->
+  <g transform="translate(880 112)">
+    <rect class="caja" width="415" height="394" rx="8"/>
+    <path class="head" d="M8 0 H407 Q415 0 415 8 V44 H0 V8 Q0 0 8 0Z"/>
+    <text class="cabecera" x="18" y="30">Distrito</text>
+    <path stroke="#d7e1e6" d="M0 44 H415 M0 230 H415"/>
+    <text class="cuerpo" x="18" y="72">+ idDistrito: number</text>
+    <text class="cuerpo" x="18" y="98">+ nombre: string</text>
+    <text class="cuerpo" x="18" y="124">+ cp: string</text>
+    <text class="cuerpo" x="18" y="150">+ indicadores: array</text>
+    <text class="cuerpo" x="18" y="176">+ color4ejes: string | null</text>
+    <text class="cuerpo" x="18" y="202">+ puntuacion4ejes: number</text>
+    <text class="cuerpo" x="18" y="224">+ viviendas: Vivienda[]</text>
+    <text class="metodo" x="18" y="258">+ agregarVivienda(vivienda): void</text>
+    <text class="metodo" x="18" y="285">+ getViviendas(): Vivienda[]</text>
+    <text class="metodo" x="18" y="312">+ getCalidadAire(): 8.5 (prueba)</text>
+    <text class="metodo" x="18" y="339">+ getZonasVerdes(): 12 (prueba)</text>
+    <text class="metodo" x="18" y="366">+ toJSON(): object</text>
+  </g>
+
+  <!-- Servicios y dependencias -->
+  <path class="linea uso" d="M 540 650 V 600 H 1087 V 506" marker-end="url(#flecha)"/>
+  <g transform="translate(45 650)">
+    <rect class="caja" width="570" height="300" rx="8"/>
+    <path fill="#fff0d6" d="M8 0 H562 Q570 0 570 8 V44 H0 V8 Q0 0 8 0Z"/>
+    <text class="cabecera" x="18" y="30">Calculadora4ejes</text>
+    <path stroke="#d7e1e6" d="M0 44 H570 M0 124 H570"/>
+    <text class="cuerpo" x="18" y="74">+ pesos: Map&lt;string, number&gt;</text>
+    <text class="cuerpo" x="18" y="102">+ resultado: number</text>
+    <text class="metodo" x="18" y="160">+ procesarDatos(distrito): devuelve 0 (pendiente)</text>
+    <text class="metodo" x="18" y="190">+ normalizarValores(valor): devuelve 0 (pendiente)</text>
+    <text class="nota" x="18" y="245">Aún no calcula ni normaliza puntuaciones.</text>
+  </g>
+  <g transform="translate(700 650)">
+    <rect class="caja" width="595" height="300" rx="8"/>
+    <path fill="#fff0d6" d="M8 0 H587 Q595 0 595 8 V44 H0 V8 Q0 0 8 0Z"/>
+    <text class="cabecera" x="18" y="30">APIConnector</text>
+    <path stroke="#d7e1e6" d="M0 44 H595 M0 124 H595"/>
+    <text class="cuerpo" x="18" y="74">+ baseUrl: string</text>
+    <text class="cuerpo" x="18" y="102">+ token: string</text>
+    <text class="metodo" x="18" y="160">+ fetchMadridOpenData(endpoint): devuelve {}</text>
+    <text class="metodo" x="18" y="190">+ checkStatus(): devuelve true</text>
+    <text class="nota" x="18" y="245">No realiza peticiones al portal municipal.</text>
+  </g>
+  <text class="subtitulo" x="45" y="1007">Relaciones: Usuario 1 — 0..* Vivienda (favoritos); Distrito 1 ◇— 0..* Vivienda (agregación).</text>
+  <text class="subtitulo" x="45" y="1033">Calculadora4ejes usa Distrito. Las cardinalidades describen el modelo en memoria; las claves foráneas pertenecen al SQL.</text>
+</svg>

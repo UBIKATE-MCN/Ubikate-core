@@ -5,7 +5,9 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "test:regression": "node tests/fase5/banco.cjs",
+    "test:load": "node tests/fase5/carga.cjs"
   },
   "engines": {
     "node": ">=22"
@@ -24,5 +26,8 @@
     "dotenv": "^18.0.5",
     "express": "^5.2.1",
     "mysql2": "^3.24.5"
+  },
+  "devDependencies": {
+    "autocannon": "^9.0.0"
   }
 }

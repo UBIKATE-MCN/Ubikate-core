@@ -49,9 +49,19 @@ async function ejecutar({ version, detener }) {
     const valida = usuario.login(correo, 'clave-de-prueba');
     const erronea = usuario.login(correo, 'otra-clave');
     const vacia = usuario.login(correo, '');
-    ficha('CP-05', 'Validación de la contraseña', ['Usuario.login() | instancia en memoria',
-      'Clave correcta -> ' + valida, 'Clave incorrecta -> ' + erronea, 'Clave vacía -> ' + vacia],
-      evaluar(valida === true && erronea === false && vacia === false));
+    const serializado = JSON.stringify(usuario);
+    const exponeContrasena = serializado.includes('clave-de-prueba') || serializado.includes(usuario.password);
+    const usuarioGuardado = new Usuario(1, correo, usuario.password);
+    const usuarioConMismaClave = new Usuario(2, correo, 'clave-de-prueba');
+    const otroCorreo = usuario.login('otro@example.test', 'clave-de-prueba');
+    ficha('CP-05', 'Validación de la contraseña', ['Usuario.login() | hash scrypt con sal individual',
+      'Clave correcta -> ' + valida, 'Clave incorrecta -> ' + erronea,
+      'Clave vacía -> ' + vacia, 'Correo incorrecto -> ' + otroCorreo,
+      'La misma clave genera hashes distintos -> ' + (usuario.password !== usuarioConMismaClave.password),
+      'Hash opaco tras reconstruir el usuario -> ' + usuarioGuardado.login(correo, 'clave-de-prueba'),
+      'La serialización expone la contraseña -> ' + exponeContrasena],
+      evaluar(valida && !erronea && !vacia && !otroCorreo && usuario.password !== usuarioConMismaClave.password &&
+        usuarioGuardado.login(correo, 'clave-de-prueba') && !exponeContrasena));
 
     const ejes = ['seguridad', 'salud', 'movilidad', 'servicios'];
     await pool.query("INSERT INTO DISTRITO (id_distrito,nombre) VALUES (901,'Centro'),(902,'Retiro')");
@@ -59,19 +69,26 @@ async function ejecutar({ version, detener }) {
       await pool.execute('INSERT INTO DATOS_MUNICIPIO (id_distrito,eje,valor,fuente) VALUES (901,?,?,?), (902,?,?,?)',
         [eje, i + 5, 'fixture QA', eje, i + 1, 'fixture QA']);
     }
-    const trazas = ['Distritos 901 y 902 | 8 indicadores sintéticos', 'GET /api/distritos/901/indicadores?eje=…'];
-    const respuestas = [];
+    const trazas = ['Distritos 901 y 902 | 8 indicadores sintéticos',
+      'GET /api/distritos/901/indicadores?eje=… | cuatro ejes y aislamiento entre distritos'];
     let filtrosCorrectos = true;
     for (const [i, eje] of ejes.entries()) {
       const f = await get('/api/distritos/901/indicadores?eje=' + eje);
-      respuestas.push(f);
       trazas.push(eje + ' -> ' + f.status + ' ' + JSON.stringify(f.json));
       const fila = Array.isArray(f.json) && f.json.length === 1 && f.json[0];
       filtrosCorrectos &&= f.status === 200 && fila?.id_distrito === 901 && fila.eje === eje &&
         Number(fila.valor) === i + 5;
     }
-    const sinRuta = respuestas.every(v => v.status === 404 && v.json.message === 'Ruta no encontrada');
-    ficha('CP-06', 'Filtro por distrito y eje', trazas, sinRuta ? 'Bloqueado' : evaluar(filtrosCorrectos));
+    const otroDistrito = await get('/api/distritos/902/indicadores?eje=seguridad');
+    const ejeInvalido = await get('/api/distritos/901/indicadores?eje=precio');
+    const sinDistrito = await get('/api/distritos/999/indicadores?eje=seguridad');
+    trazas.push('Retiro seguridad -> ' + otroDistrito.status + ' ' + JSON.stringify(otroDistrito.json));
+    trazas.push('Eje no permitido -> ' + ejeInvalido.status + ' ' + JSON.stringify(ejeInvalido.json));
+    trazas.push('Distrito sin datos -> ' + sinDistrito.status + ' ' + JSON.stringify(sinDistrito.json));
+    const aislamientoCorrecto = Array.isArray(otroDistrito.json) && otroDistrito.json.length === 1 &&
+      Number(otroDistrito.json[0].id_distrito) === 902 && Number(otroDistrito.json[0].valor) === 1;
+    ficha('CP-06', 'Filtro por distrito y eje', trazas, evaluar(filtrosCorrectos && aislamientoCorrecto &&
+      ejeInvalido.status === 400 && sinDistrito.status === 404));
 
     const sesion = await pool.getConnection();
     try {

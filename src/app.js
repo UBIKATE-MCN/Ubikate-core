@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const { corsOrigins } = require('../config/env');
 const healthRoutes = require('./routes/health');
+const distritoRoutes = require('./routes/distritos');
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // Rutas de la API
 app.use('/api/health', healthRoutes);
+app.use('/api/distritos', distritoRoutes);
 
 // 404 para rutas de la API que no existen
 app.use('/api', (req, res) => {

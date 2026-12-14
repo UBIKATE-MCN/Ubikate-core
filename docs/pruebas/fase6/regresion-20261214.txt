@@ -1,0 +1,64 @@
+
+> ubikate-core@1.0.0 test:regression
+> node tests/fase5/banco.cjs
+
+UBIKATE | Grupo 8 | 2026-12-14T00:52:15.245Z
+Node v24.21.0 | MariaDB 10.4.32-MariaDB | http://127.0.0.1:64134
+
+[CP-01] Estado de la API
+GET /api/health
+HTTP 200 | application/json; charset=utf-8
+{"status":"ok","service":"ubikate-core","timestamp":"2026-12-14T00:52:15.265Z"}
+Estado: Conforme
+
+[CP-02] Ruta desconocida
+GET /api/qa-inexistente
+HTTP 404 | application/json; charset=utf-8
+{"status":"error","message":"Ruta no encontrada"}
+Estado: Conforme
+
+[CP-03] Conexión con MariaDB
+GET /api/health/db
+HTTP 200 | application/json; charset=utf-8
+{"status":"ok","database":"connected"}
+Estado: Conforme
+
+[CP-05] Validación de la contraseña
+Usuario.login() | hash scrypt con sal individual
+Clave correcta -> true
+Clave incorrecta -> false
+Clave vacía -> false
+Correo incorrecto -> false
+La misma clave genera hashes distintos -> true
+Hash opaco tras reconstruir el usuario -> true
+La serialización expone la contraseña -> false
+Estado: Conforme
+
+[CP-06] Filtro por distrito y eje
+Distritos 901 y 902 | 8 indicadores sintéticos
+GET /api/distritos/901/indicadores?eje=… | cuatro ejes y aislamiento entre distritos
+seguridad -> 200 [{"id_distrito":901,"eje":"seguridad","valor":"5.00","fuente":"fixture QA"}]
+salud -> 200 [{"id_distrito":901,"eje":"salud","valor":"6.00","fuente":"fixture QA"}]
+movilidad -> 200 [{"id_distrito":901,"eje":"movilidad","valor":"7.00","fuente":"fixture QA"}]
+servicios -> 200 [{"id_distrito":901,"eje":"servicios","valor":"8.00","fuente":"fixture QA"}]
+Retiro seguridad -> 200 [{"id_distrito":902,"eje":"seguridad","valor":"1.00","fuente":"fixture QA"}]
+Eje no permitido -> 400 {"status":"error","message":"El eje debe ser seguridad, salud, movilidad o servicios"}
+Distrito sin datos -> 404 {"status":"error","message":"No hay indicadores para ese distrito y eje"}
+Estado: Conforme
+
+[CP-07] Integridad de la vivienda
+INSERT con distrito 901 -> 1 fila
+INSERT con distrito 999 -> ER_NO_REFERENCED_ROW_2
+Filas antes de ROLLBACK: 1
+Filas después de ROLLBACK: 0
+Estado: Conforme
+
+[CP-04] Caída de la base de datos
+MariaDB temporal detenida
+GET /api/health/db
+HTTP 503 | application/json; charset=utf-8
+{"status":"error","database":"unreachable","code":"ECONNREFUSED"}
+GET /api/health -> 200 ok
+Estado: Conforme
+
+RESULTADO | 7 conformes | 0 no conformes | 0 bloqueados
