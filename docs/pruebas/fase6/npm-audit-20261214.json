@@ -1,0 +1,1 @@
+{"fecha":"2026-12-14","resultado":"npm audit fix completado","vulnerabilidades":0,"nota":"La primera auditoría detectó dos avisos transitivos. Se actualizaron dependencias compatibles; la auditoría posterior de npm install informó 0 vulnerabilidades."}

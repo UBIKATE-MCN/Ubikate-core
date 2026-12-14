@@ -1,0 +1,88 @@
+{
+  "herramienta": "Autocannon",
+  "version": "9.0.0",
+  "node": "v24.21.0",
+  "sistema": "win32",
+  "fechaUtc": "2026-12-14T00:46:26.346Z",
+  "perfil": "10 s por combinación, conexiones persistentes, sin pipeline",
+  "resultados": [
+    {
+      "fecha": "2026-12-14T00:45:32.948Z",
+      "ruta": "/api/health/db",
+      "clientes": 1,
+      "duracionSegundos": 10,
+      "solicitudesPorSegundo": 3343,
+      "latenciaP50Ms": 0.2809,
+      "latenciaP95Ms": 0.3627,
+      "totalSolicitudes": 33426,
+      "respuestasNo2xx": 0,
+      "errores": 0,
+      "timeouts": 0
+    },
+    {
+      "fecha": "2026-12-14T00:45:43.968Z",
+      "ruta": "/api/health/db",
+      "clientes": 10,
+      "duracionSegundos": 11,
+      "solicitudesPorSegundo": 7119.46,
+      "latenciaP50Ms": 1.3476,
+      "latenciaP95Ms": 1.6422,
+      "totalSolicitudes": 78313,
+      "respuestasNo2xx": 0,
+      "errores": 0,
+      "timeouts": 0
+    },
+    {
+      "fecha": "2026-12-14T00:45:54.986Z",
+      "ruta": "/api/health/db",
+      "clientes": 20,
+      "duracionSegundos": 11,
+      "solicitudesPorSegundo": 6988.91,
+      "latenciaP50Ms": 2.8105,
+      "latenciaP95Ms": 3.1534,
+      "totalSolicitudes": 76859,
+      "respuestasNo2xx": 0,
+      "errores": 0,
+      "timeouts": 0
+    },
+    {
+      "fecha": "2026-12-14T00:46:04.992Z",
+      "ruta": "/api/distritos/901/indicadores?eje=seguridad",
+      "clientes": 1,
+      "duracionSegundos": 10,
+      "solicitudesPorSegundo": 2858.6,
+      "latenciaP50Ms": 0.335,
+      "latenciaP95Ms": 0.4113,
+      "totalSolicitudes": 28580,
+      "respuestasNo2xx": 0,
+      "errores": 0,
+      "timeouts": 0
+    },
+    {
+      "fecha": "2026-12-14T00:46:15.006Z",
+      "ruta": "/api/distritos/901/indicadores?eje=seguridad",
+      "clientes": 10,
+      "duracionSegundos": 10,
+      "solicitudesPorSegundo": 5737.2,
+      "latenciaP50Ms": 1.7184,
+      "latenciaP95Ms": 1.955,
+      "totalSolicitudes": 57365,
+      "respuestasNo2xx": 0,
+      "errores": 0,
+      "timeouts": 0
+    },
+    {
+      "fecha": "2026-12-14T00:46:25.020Z",
+      "ruta": "/api/distritos/901/indicadores?eje=seguridad",
+      "clientes": 20,
+      "duracionSegundos": 10,
+      "solicitudesPorSegundo": 6702,
+      "latenciaP50Ms": 2.9488,
+      "latenciaP95Ms": 3.285,
+      "totalSolicitudes": 67015,
+      "respuestasNo2xx": 0,
+      "errores": 0,
+      "timeouts": 0
+    }
+  ]
+}

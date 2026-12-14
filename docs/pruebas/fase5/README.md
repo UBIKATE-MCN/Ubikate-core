@@ -1,5 +1,7 @@
 # Banco de pruebas de UBIKATE · Fase 5
 
+Este PDF y el registro que se conserva en esta carpeta son la primera ejecución del 02/11/2026, antes de corregir CP-05 y programar la ruta de CP-06. La regresión actualizada y las mediciones de carga del 14/12/2026 están en [la documentación de cierre de fase 6](../fase6/informe-tecnico-manuel.md).
+
 El [banco de pruebas](banco-de-pruebas.pdf) contiene siete fichas sobre la API, MariaDB, el acceso de usuarios y el filtrado por distrito y eje. Cada ficha incluye la captura de su caso en el [registro de la primera ejecución](ejecucion.txt).
 
 ## Repetir la ejecución
