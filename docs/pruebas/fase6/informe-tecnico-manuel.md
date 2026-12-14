@@ -4,7 +4,7 @@ Estado de revisión: 14 de diciembre de 2026. La rama de trabajo parte de `main`
 
 ## Diagrama de clases
 
-El diagrama actualizado para la memoria está en [`docs/img/UML-actualizado.svg`](../../img/UML-actualizado.svg). Representa las clases de dominio y marca las implementaciones pendientes de `APIConnector` y `Calculadora4ejes`. La imagen anterior [`docs/img/UML.png`](../../img/UML.png) conserva el modelo conceptual de la fase 3. El diagrama de apuntes de testeo integrado en el PR #7 describe otra técnica y no sustituye al UML.
+El diagrama actualizado para la memoria está en [`docs/img/UML-actualizado.svg`](../../img/UML-actualizado.svg), con [vista previa PNG en GitHub](https://github.com/UBIKATE-MCN/Ubikate-core/blob/feature/cierre-tecnico-informe-final/docs/img/UML-actualizado.png) y [versión SVG editable](https://github.com/UBIKATE-MCN/Ubikate-core/blob/feature/cierre-tecnico-informe-final/docs/img/UML-actualizado.svg). Representa las clases de dominio y marca las implementaciones pendientes de `APIConnector` y `Calculadora4ejes`. La imagen anterior [`docs/img/UML.png`](../../img/UML.png) conserva el modelo conceptual de la fase 3. El diagrama de apuntes de testeo integrado en el PR #7 describe otra técnica y no sustituye al UML.
 
 ## Base de datos
 
