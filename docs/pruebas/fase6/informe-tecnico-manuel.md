@@ -1,10 +1,10 @@
 # Aportación técnica de Manuel para el Informe 6
 
-Estado de revisión: 14 de diciembre de 2026. La rama de trabajo parte de `main` en `2d1deac` (PR #7 integrado). Las correcciones de autenticación y filtrado descritas aquí están implementadas en `feature/cierre-tecnico-informe-final` y quedan pendientes de revisión e integración.
+Estado de revisión: 15 de diciembre de 2026. Las correcciones de autenticación y filtrado descritas aquí se integraron en `main` mediante el PR #8. La aplicación React + Vite se integró mediante el PR #9 y la revisión del prototipo y el material de testeo mediante el PR #10. Este informe refleja el estado de `main` después de esas fusiones. La aplicación se ha verificado en local con datos de demostración; esto no equivale a una conexión a fuentes oficiales ni a un despliegue en producción.
 
 ## Diagrama de clases
 
-El diagrama actualizado para la memoria está en [`docs/img/UML-actualizado.svg`](../../img/UML-actualizado.svg), con [vista previa PNG en GitHub](https://github.com/UBIKATE-MCN/Ubikate-core/blob/feature/cierre-tecnico-informe-final/docs/img/UML-actualizado.png) y [versión SVG editable](https://github.com/UBIKATE-MCN/Ubikate-core/blob/feature/cierre-tecnico-informe-final/docs/img/UML-actualizado.svg). Representa las clases de dominio y marca las implementaciones pendientes de `APIConnector` y `Calculadora4ejes`. La imagen anterior [`docs/img/UML.png`](../../img/UML.png) conserva el modelo conceptual de la fase 3. El diagrama de apuntes de testeo integrado en el PR #7 describe otra técnica y no sustituye al UML.
+El diagrama actualizado para la memoria está en [`docs/img/UML-actualizado.svg`](../../img/UML-actualizado.svg), con vista previa en [`docs/img/UML-actualizado.png`](../../img/UML-actualizado.png). Representa las clases de dominio y marca las implementaciones pendientes de `APIConnector` y `Calculadora4ejes`. La imagen anterior [`docs/img/UML.png`](../../img/UML.png) conserva el modelo conceptual de la fase 3. El diagrama de apuntes de testeo integrado en el PR #7 describe otra técnica y no sustituye al UML.
 
 ## Base de datos
 
@@ -22,11 +22,15 @@ En `main` ambos módulos siguen siendo esqueletos. `APIConnector` recibe `baseUr
 
 ## Rutas y frontend
 
-En `main` están disponibles `GET /api/health` y `GET /api/health/db`. La página estática `public/index.html` enlaza al diagnóstico de salud. El repositorio incluye mockups de Figma, pero no una aplicación React/Vite implementada ni una integración funcional con la API.
+En `main` están disponibles `GET /api/health`, `GET /api/health/db` y `GET /api/distritos/:id/indicadores?eje=seguridad|salud|movilidad|servicios`. El filtro devuelve las filas de `DATOS_MUNICIPIO` del distrito y eje pedidos; rechaza identificadores inválidos o ejes no permitidos con 400 y devuelve 404 cuando no hay indicadores.
 
-Esta rama añade `GET /api/distritos/:id/indicadores?eje=seguridad|salud|movilidad|servicios`. Devuelve las filas de `DATOS_MUNICIPIO` del distrito y eje pedidos. Rechaza identificadores inválidos o ejes no permitidos con 400 y devuelve 404 cuando no hay indicadores. El frontend debe acordar y consumir el contrato antes de considerarlo integrado o definitivo.
+El frontend React + Vite está integrado en `frontend/` y consume el endpoint de filtros para obtener desde la API las puntuaciones de los cuatro ejes. La verificación de integración se hizo en local, con Express en el puerto 5000 y Vite en el 3000. La semilla opcional `frontend/datos-demo/semilla-demo.sql` añade 28 indicadores sintéticos identificados como datos de demostración y actualiza las puntuaciones de ejemplo de los siete distritos; no son datos oficiales ni reales. Las puntuaciones por barrio, aire, ruido y sensores que muestra la web siguen siendo de demostración. La página estática `public/index.html` continúa enlazando al diagnóstico de salud.
 
 La autenticación corregida sigue siendo lógica de modelo, no una ruta HTTP. Registro, inicio de sesión, persistencia de usuarios y emisión de sesión/token no están conectados a la API.
+
+## Testeo con usuarios
+
+El PR #10 incorporó el guion y el kit para realizar sesiones sobre el prototipo de Figma. El kit contiene cinco tareas, hoja de observación, cuestionario y plantilla de matriz de feedback. A fecha de esta revisión, el repositorio contiene el material de preparación, pero no resultados de sesiones reales. Por tanto, las sesiones no deben presentarse como realizadas hasta añadir sus resultados.
 
 ## CP-05 y CP-06
 
@@ -61,4 +65,4 @@ Las 173 horas son la estimación acordada por el grupo y confirmada por Manuel e
 
 ## Reflexión personal · borrador para revisar
 
-Mi parte se ha centrado en el backend, el modelo de datos y la calidad. El trabajo de pruebas me ha permitido detectar diferencias entre lo que muestran los diseños y lo que realmente responde la API. Corregir el hash de las contraseñas y completar el filtro ha convertido dos incidencias reproducibles en casos que pasan en regresión. También he comprobado que tener clases preparadas en el diagrama no significa que la integración externa o el cálculo estén terminados. Para cerrar el proyecto me queda coordinar el contrato del filtro con frontend, revisar los diagramas y participar en la validación final del despliegue.
+Mi parte se ha centrado en el backend, el modelo de datos y la calidad. El trabajo de pruebas me ha permitido detectar diferencias entre lo que muestran los diseños y lo que realmente responde la API. Corregir el hash de las contraseñas y completar el filtro ha convertido dos incidencias reproducibles en casos que pasan en regresión. También he comprobado que tener clases preparadas en el diagrama no significa que la integración externa o el cálculo estén terminados. El contrato del filtro ya está integrado con el frontend en `main`; para cerrar el proyecto hay que mantener la memoria y la presentación alineadas con ese estado y documentar las sesiones reales de testeo cuando se completen. Este texto sigue siendo un borrador para que Manuel lo revise y lo exprese con sus propias palabras.
