@@ -57,6 +57,7 @@ ubikate-core/
 │   ├── env.js            # Lectura de variables de entorno
 │   ├── db.js             # Conexión a MariaDB (pool mysql2)
 │   └── ubikate_db.sql    # Script de creación de la base de datos
+├── frontend/             # Web React + Vite (ver frontend/README.md)
 ├── docs/                 # Documentación del proyecto
 │   ├── guia-instalacion.md # Guía rápida de instalación y despliegue local
 │   ├── git-workflow.md   # Flujo de ramas y commits
@@ -147,6 +148,20 @@ npm run dev      # arranca con recarga automática al guardar (node --watch)
 | `GET http://localhost:5000/api/health` | `200` y `{"status":"ok", ...}` |
 | `GET http://localhost:5000/api/health/db` | `200` si MariaDB responde; `503` si no hay conexión |
 | Abrir `http://localhost:5000/` | Página estática de `public/` |
+
+---
+
+### Web (frontend React + Vite)
+
+La web está en la carpeta [`frontend/`](frontend/README.md). En otra terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Se abre en `http://localhost:3000`. Por defecto usa los datos de demostración del prototipo de Figma; para leer las notas del backend, consulta [`frontend/README.md`](frontend/README.md).
 
 ---
 
