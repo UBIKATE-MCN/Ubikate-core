@@ -2,7 +2,7 @@
 
 Web de Ubikate hecha a partir del prototipo de Figma "Mockups". Es una SPA (aplicación de una sola página): se cambia de pantalla sin recargar.
 
-> **Datos de demostración.** Las notas son los datos de ejemplo del prototipo de Figma, no datos reales. El cálculo real lo hará `Calculadora4ejes` en el backend, que todavía está pendiente.
+> **Datos de demostración.** La semilla y las notas del prototipo no son datos reales. En modo API, las notas por tema y la nota media se calculan en el backend a partir de los valores guardados; esos valores de la semilla siguen siendo sintéticos.
 
 ## Pantallas
 
@@ -39,7 +39,7 @@ Para generar la versión de producción (carpeta `dist/`): `npm run build`.
 Se elige con la variable `VITE_FUENTE_DATOS` (ver `.env.example`):
 
 - **`demo`** (por defecto): usa `src/datos/distritosDemo.js`. No necesita el backend.
-- **`api`**: pide la nota de cada tema al backend con `GET /api/distritos/:id/indicadores?eje=...` (7 distritos × 4 temas). El `id` es el código oficial del distrito del Ayuntamiento de Madrid (Centro 1, Arganzuela 2, Retiro 3, Salamanca 4, Chamartín 5, Tetuán 6, Chamberí 7). Si el backend no responde, la web muestra "No se han podido cargar los datos" con el botón Reintentar. Si un distrito no tiene datos (404), se pinta en gris como "Sin datos (no es un 0)".
+- **`api`**: pide las notas de cada tema con `GET /api/distritos/:id/indicadores?eje=...` y la nota media con `GET /api/distritos/:id/puntuacion` (7 distritos × 4 temas y una nota media por distrito). El `id` es el código oficial del distrito del Ayuntamiento de Madrid (Centro 1, Arganzuela 2, Retiro 3, Salamanca 4, Chamartín 5, Tetuán 6, Chamberí 7). Si el backend no responde, la web muestra "No se han podido cargar los datos" con el botón Reintentar. Si un distrito no tiene datos (404), se pinta en gris como "Sin datos (no es un 0)".
 
 Para probar el modo API:
 
@@ -72,5 +72,5 @@ frontend/
 ## Decisiones
 
 - **Mapa simplificado en SVG** en lugar de Google Maps: Google Maps necesita una clave con facturación. El propio prototipo dice "Mapa simplificado: los bordes son aproximados". Google Maps queda como mejora para el despliegue.
-- **Nota media = media simple de los 4 temas**, igual que en el prototipo. Los informes no fijan pesos; es provisional hasta que exista `Calculadora4ejes`.
+- **Nota media = media simple de las notas válidas de los cuatro temas**, igual que en el prototipo. `Calculadora4ejes` la calcula en el backend para el modo API. Los valores deben estar ya expresados en la escala 0–100; la normalización de indicadores brutos de fuentes oficiales queda pendiente porque no hay rangos ni sentido del indicador especificados.
 - **"Sin datos" no es un 0**: una nota que falta se pinta en gris, nunca como suspenso.

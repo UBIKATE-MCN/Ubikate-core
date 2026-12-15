@@ -147,6 +147,7 @@ npm run dev      # arranca con recarga automática al guardar (node --watch)
 |---|---|
 | `GET http://localhost:5000/api/health` | `200` y `{"status":"ok", ...}` |
 | `GET http://localhost:5000/api/health/db` | `200` si MariaDB responde; `503` si no hay conexión |
+| `GET http://localhost:5000/api/distritos/7/puntuacion` | Nota media de seguridad, salud, movilidad y servicios, calculada a partir de las notas disponibles |
 | Abrir `http://localhost:5000/` | Página estática de `public/` |
 
 ---
@@ -173,6 +174,8 @@ Las relaciones entre clases se modelan con **referencias a objetos**, no con ids
 - `Distrito.viviendas` → lista de objetos `Vivienda` (agregación 1 → 0..*).
 - `Usuario.favoritos` → lista de objetos `Vivienda`.
 - `Calculadora4ejes.procesarDatos(distrito: Distrito)` recibe el objeto completo.
+
+La calculadora promedia primero los indicadores válidos de cada eje y luego combina las notas de los ejes con pesos iguales por defecto. Los valores de entrada tienen que estar ya en escala 0–100; no se convierten mediciones brutas de Open Data porque sus rangos y sentido no están definidos.
 
 Los ids (`id_distrito`, `id_vivienda`...) pertenecen a la base de datos relacional y solo se usan al guardar y leer. Como `Vivienda` y `Distrito` se referencian entre sí, cada clase define `toJSON()` para poder serializarlas sin referencias circulares (y `Usuario` nunca expone la contraseña).
 [Diagrama UML corregido](docs/img/UML.png)

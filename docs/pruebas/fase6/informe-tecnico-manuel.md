@@ -1,10 +1,10 @@
 # Aportación técnica de Manuel para el Informe 6
 
-Estado de revisión: 15 de diciembre de 2026. Las correcciones de autenticación y filtrado descritas aquí se integraron en `main` mediante el PR #8. La aplicación React + Vite se integró mediante el PR #9 y la revisión del prototipo y el material de testeo mediante el PR #10. Este informe refleja el estado de `main` después de esas fusiones. La aplicación se ha verificado en local con datos de demostración; esto no equivale a una conexión a fuentes oficiales ni a un despliegue en producción.
+Estado de revisión: 15 de diciembre de 2026. Las correcciones de autenticación y filtrado descritas aquí se integraron en `main` mediante el PR #8. La aplicación React + Vite se integró mediante el PR #9, la revisión del prototipo y el material de testeo mediante el PR #10, y este informe mediante el PR #11. Esta rama añade la calculadora de cuatro ejes y su endpoint; aún debe revisarse e integrarse. La aplicación se ha verificado en local con datos de demostración; esto no equivale a una conexión a fuentes oficiales ni a un despliegue en producción.
 
 ## Diagrama de clases
 
-El diagrama actualizado para la memoria está en [`docs/img/UML-actualizado.svg`](../../img/UML-actualizado.svg), con vista previa en [`docs/img/UML-actualizado.png`](../../img/UML-actualizado.png). Representa las clases de dominio y marca las implementaciones pendientes de `APIConnector` y `Calculadora4ejes`. La imagen anterior [`docs/img/UML.png`](../../img/UML.png) conserva el modelo conceptual de la fase 3. El diagrama de apuntes de testeo integrado en el PR #7 describe otra técnica y no sustituye al UML.
+El diagrama actualizado para la memoria está en [`docs/img/UML-actualizado.svg`](../../img/UML-actualizado.svg), con vista previa en [`docs/img/UML-actualizado.png`](../../img/UML-actualizado.png). Representa las clases de dominio y marca `APIConnector` como pendiente. La imagen anterior [`docs/img/UML.png`](../../img/UML.png) conserva el modelo conceptual de la fase 3. El diagrama de apuntes de testeo integrado en el PR #7 describe otra técnica y no sustituye al UML.
 
 ## Base de datos
 
@@ -16,15 +16,15 @@ La comprobación confirma que el esquema admite el hash, pero no revisa ni migra
 
 ## APIConnector y Calculadora4ejes
 
-En `main` ambos módulos siguen siendo esqueletos. `APIConnector` recibe `baseUrl` y `token`, pero `fetchMadridOpenData()` devuelve `{}` y `checkStatus()` devuelve `true`. En su estado actual no consulta el portal municipal, no envía el token ni valida una respuesta remota.
+`APIConnector` recibe `baseUrl` y `token`, pero `fetchMadridOpenData()` devuelve `{}` y `checkStatus()` devuelve `true`. No consulta el portal municipal, no envía el token ni valida una respuesta remota.
 
-`Calculadora4ejes` guarda `pesos` y `resultado`, pero `procesarDatos()` y `normalizarValores()` devuelven `0`. Aún no calcula ni normaliza puntuaciones. Las cifras fijas de `Distrito.getCalidadAire()` y `getZonasVerdes()` también están marcadas como valores de prueba.
+`Calculadora4ejes` combina las notas de `distrito.indicadores`: primero promedia las filas disponibles de cada eje y después calcula la media simple de las notas de eje. Admite pesos explícitos, aunque el valor por defecto es el mismo peso para los cuatro ejes. Los valores aceptados ya deben estar en escala 0–100; la función no transforma mediciones brutas porque no hay rangos, unidades y dirección de mejora definidos. Si no hay notas válidas devuelve `null`, no cero. Las cifras fijas de `Distrito.getCalidadAire()` y `getZonasVerdes()` siguen siendo valores de prueba.
 
 ## Rutas y frontend
 
-En `main` están disponibles `GET /api/health`, `GET /api/health/db` y `GET /api/distritos/:id/indicadores?eje=seguridad|salud|movilidad|servicios`. El filtro devuelve las filas de `DATOS_MUNICIPIO` del distrito y eje pedidos; rechaza identificadores inválidos o ejes no permitidos con 400 y devuelve 404 cuando no hay indicadores.
+En `main` están disponibles `GET /api/health`, `GET /api/health/db` y `GET /api/distritos/:id/indicadores?eje=seguridad|salud|movilidad|servicios`. El filtro devuelve las filas de `DATOS_MUNICIPIO` del distrito y eje pedidos; rechaza identificadores inválidos o ejes no permitidos con 400 y devuelve 404 cuando no hay indicadores. Esta rama añade `GET /api/distritos/:id/puntuacion`, que devuelve la media calculada por `Calculadora4ejes` y 404 si no hay ninguna nota válida.
 
-El frontend React + Vite está integrado en `frontend/` y consume el endpoint de filtros para obtener desde la API las puntuaciones de los cuatro ejes. La verificación de integración se hizo en local, con Express en el puerto 5000 y Vite en el 3000. La semilla opcional `frontend/datos-demo/semilla-demo.sql` añade 28 indicadores sintéticos identificados como datos de demostración y actualiza las puntuaciones de ejemplo de los siete distritos; no son datos oficiales ni reales. Las puntuaciones por barrio, aire, ruido y sensores que muestra la web siguen siendo de demostración. La página estática `public/index.html` continúa enlazando al diagnóstico de salud.
+El frontend React + Vite está integrado en `frontend/` y consume desde la API las puntuaciones de los cuatro ejes y la nota media por distrito. La verificación de integración se hizo en local, con Express en el puerto 5000 y Vite en el 3000. La semilla opcional `frontend/datos-demo/semilla-demo.sql` añade 28 indicadores sintéticos identificados como datos de demostración y actualiza las puntuaciones de ejemplo de los siete distritos; no son datos oficiales ni reales. Las puntuaciones por barrio, aire, ruido y sensores que muestra la web siguen siendo de demostración. La página estática `public/index.html` continúa enlazando al diagnóstico de salud.
 
 La autenticación corregida sigue siendo lógica de modelo, no una ruta HTTP. Registro, inicio de sesión, persistencia de usuarios y emisión de sesión/token no están conectados a la API.
 
@@ -38,9 +38,13 @@ CP-05 genera sales aleatorias de 16 bytes y deriva hashes scrypt de 64 bytes. `l
 
 CP-06 consulta los cuatro valores permitidos mediante parámetros SQL. Se verificó que cada respuesta contiene el indicador pedido y que no se filtran los datos del otro distrito. La regresión comprobó además el 400 de un eje no permitido y el 404 de un distrito sin datos.
 
+## CP-08 · Calculadora de cuatro ejes
+
+La regresión del 15/12/2026 verificó el cálculo con notas sintéticas de dos distritos: 6,5 y 2,5, además de la respuesta 404 cuando no hay notas. La ejecución completa terminó con 8 casos conformes, 0 no conformes y 0 bloqueados. Esto valida el comportamiento técnico de la fórmula provisional de media simple; el equipo aún debe confirmar que esa fórmula será la definitiva. No valida la normalización de mediciones brutas de fuentes oficiales.
+
 ## Regresión y carga
 
-La última ejecución de `npm run test:regression` pasó 7 de 7 casos el 14/12/2026, en Node.js 24.21.0 y MariaDB 10.4.32, con datos ficticios en una base temporal. El [registro de consola](regresion-20261214.txt) contiene la salida original, las respuestas y el estado de cada caso. En [evidencias](evidencias/) se adjunta un resumen visual generado desde ese registro; no es una captura directa de la ventana de terminal.
+La última ejecución de `npm run test:regression` pasó 8 de 8 casos el 15/12/2026, en Node.js 24.21.0 y MariaDB 10.4.32, con datos ficticios en una base temporal. El [registro de consola del 15/12](regresion-calculadora-20261215.txt) contiene la salida, incluidas las comprobaciones CP-08. El [registro anterior](regresion-20261214.txt) conserva las 7 comprobaciones previas. En [evidencias](evidencias/) se adjunta un resumen visual generado desde el registro anterior; no es una captura directa de la ventana de terminal.
 
 La carga se midió con Autocannon 9.0.0, configurando seis tramos de 10 segundos: `GET /api/health/db` y el endpoint de filtros, cada uno con 1, 10 y 20 conexiones persistentes, sin pipeline. Se registraron solicitudes/s, latencia p50 y p95, códigos no 2xx, errores y timeouts. La duración observada de cada tramo está en el JSON; con 20 conexiones algunos tramos se redondean a 11 segundos. Los seis tramos tuvieron cero respuestas no 2xx, cero errores y cero timeouts.
 
