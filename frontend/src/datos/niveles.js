@@ -46,8 +46,8 @@ export function nivelDe(nota) {
 
 /**
  * Media redondeada de una lista de notas, ignorando las que faltan.
- * OJO: es el cálculo provisional del prototipo (media simple). Los informes no fijan pesos;
- * cuando Calculadora4ejes esté terminada, la nota vendrá calculada desde el backend.
+ * Se usa para las medias agregadas de Madrid y como cálculo local de los datos demo.
+ * En modo API, la media de cada distrito viene de Calculadora4ejes en el backend.
  */
 export function media(notas) {
     const validas = notas.filter((n) => typeof n === 'number' && !Number.isNaN(n));

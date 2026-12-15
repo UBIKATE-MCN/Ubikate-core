@@ -1,23 +1,25 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DISTRITOS_DEMO, TEMAS } from './distritosDemo';
 import { media } from './niveles';
-import { FUENTE_DATOS, pedirNotaTema } from '../servicios/api';
+import { FUENTE_DATOS, pedirNotaTema, pedirPuntuacion4ejes } from '../servicios/api';
 
 // Contexto de datos: carga las notas UNA vez y las comparte con todas las pantallas.
 // - Modo "demo": usa los datos de ejemplo del prototipo de Figma.
-// - Modo "api": pide la nota de cada tema al backend (7 distritos x 4 temas).
+// - Modo "api": pide las notas de cada eje y la media calculada por el backend.
 //   El resto de la ficha (barrios, aire, ruido) sigue siendo de ejemplo porque la API
 //   todavía no lo ofrece.
 
 const DatosContext = createContext(null);
 
 /**
- * Añade a cada distrito su nota media y prepara la media de Madrid (interior de la M-30).
+ * Usa la media del backend cuando está disponible y prepara la media de Madrid.
  */
 function prepararDatos(distritos) {
     const conMedia = distritos.map((d) => ({
         ...d,
-        notaMedia: media(TEMAS.map((t) => d.temas[t.id]))
+        notaMedia: typeof d.puntuacion4ejes === 'number' && Number.isFinite(d.puntuacion4ejes)
+            ? d.puntuacion4ejes
+            : media(TEMAS.map((t) => d.temas[t.id]))
     }));
     const madrid = {
         temas: Object.fromEntries(TEMAS.map((t) => [t.id, media(conMedia.map((d) => d.temas[t.id]))])),
@@ -29,8 +31,15 @@ function prepararDatos(distritos) {
 async function cargarDesdeApi() {
     return Promise.all(
         DISTRITOS_DEMO.map(async (d) => {
-            const notas = await Promise.all(TEMAS.map((t) => pedirNotaTema(d.codigo, t.id)));
-            return { ...d, temas: Object.fromEntries(TEMAS.map((t, i) => [t.id, notas[i]])) };
+            const [notas, puntuacion4ejes] = await Promise.all([
+                Promise.all(TEMAS.map((t) => pedirNotaTema(d.codigo, t.id))),
+                pedirPuntuacion4ejes(d.codigo)
+            ]);
+            return {
+                ...d,
+                temas: Object.fromEntries(TEMAS.map((t, i) => [t.id, notas[i]])),
+                puntuacion4ejes
+            };
         })
     );
 }

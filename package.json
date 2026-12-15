@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "test:calculator": "node --test tests/fase6/calculadora4ejes.test.cjs",
     "test:regression": "node tests/fase5/banco.cjs",
     "test:load": "node tests/fase5/carga.cjs"
   },

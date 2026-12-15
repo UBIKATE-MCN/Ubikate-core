@@ -90,6 +90,18 @@ async function ejecutar({ version, detener }) {
     ficha('CP-06', 'Filtro por distrito y eje', trazas, evaluar(filtrosCorrectos && aislamientoCorrecto &&
       ejeInvalido.status === 400 && sinDistrito.status === 404));
 
+    const notaCentro = await get('/api/distritos/901/puntuacion');
+    const notaRetiro = await get('/api/distritos/902/puntuacion');
+    const notaSinDatos = await get('/api/distritos/999/puntuacion');
+    ficha('CP-08', 'Cálculo de la nota media de los cuatro ejes', [
+      'GET /api/distritos/901/puntuacion -> ' + notaCentro.status + ' ' + JSON.stringify(notaCentro.json),
+      'Media esperada del distrito 901 -> 6.5',
+      'GET /api/distritos/902/puntuacion -> ' + notaRetiro.status + ' ' + JSON.stringify(notaRetiro.json),
+      'Media esperada del distrito 902 -> 2.5',
+      'Distrito sin notas -> ' + notaSinDatos.status + ' ' + JSON.stringify(notaSinDatos.json)
+    ], evaluar(notaCentro.status === 200 && notaCentro.json.puntuacion_4ejes === 6.5 &&
+      notaRetiro.status === 200 && notaRetiro.json.puntuacion_4ejes === 2.5 && notaSinDatos.status === 404));
+
     const sesion = await pool.getConnection();
     try {
       await sesion.beginTransaction();

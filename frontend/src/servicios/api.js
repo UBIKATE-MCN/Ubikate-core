@@ -22,3 +22,15 @@ export async function pedirNotaTema(codigoDistrito, tema) {
     if (valores.length === 0) return null;
     return Math.round(valores.reduce((a, b) => a + b, 0) / valores.length);
 }
+
+/** Pide la nota media calculada por el backend; 404 significa que no hay datos. */
+export async function pedirPuntuacion4ejes(codigoDistrito) {
+    const url = `${API_URL}/api/distritos/${codigoDistrito}/puntuacion`;
+    const respuesta = await fetch(url);
+    if (respuesta.status === 404) return null;
+    if (!respuesta.ok) throw new Error(`El servidor respondió ${respuesta.status}`);
+
+    const datos = await respuesta.json();
+    const puntuacion = Number(datos?.puntuacion_4ejes);
+    return Number.isFinite(puntuacion) ? puntuacion : null;
+}
