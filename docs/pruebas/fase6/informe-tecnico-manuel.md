@@ -1,6 +1,6 @@
 # Aportación técnica de Manuel para el Informe 6
 
-Estado de revisión: 15 de diciembre de 2026. Las correcciones de autenticación y filtrado descritas aquí se integraron en `main` mediante el PR #8. La aplicación React + Vite se integró mediante el PR #9, la revisión del prototipo y el material de testeo mediante el PR #10, y este informe mediante el PR #11. Esta rama añade la calculadora de cuatro ejes y su endpoint; aún debe revisarse e integrarse. La aplicación se ha verificado en local con datos de demostración; esto no equivale a una conexión a fuentes oficiales ni a un despliegue en producción.
+Estado de revisión: 15 de diciembre de 2026. Las correcciones de autenticación y filtrado descritas aquí se integraron en `main` mediante el PR #8. La aplicación React + Vite se integró mediante el PR #9, la revisión del prototipo y el material de testeo mediante el PR #10, y este informe mediante el PR #11. La calculadora de cuatro ejes y su endpoint se integraron mediante el PR #12. La conexión con las fuentes oficiales de datos abiertos (`APIConnector`) sigue pendiente. La aplicación se ha verificado en local con datos de demostración; esto no equivale a una conexión a fuentes oficiales ni a un despliegue en producción.
 
 ## Diagrama de clases
 
@@ -22,7 +22,7 @@ La comprobación confirma que el esquema admite el hash, pero no revisa ni migra
 
 ## Rutas y frontend
 
-En `main` están disponibles `GET /api/health`, `GET /api/health/db` y `GET /api/distritos/:id/indicadores?eje=seguridad|salud|movilidad|servicios`. El filtro devuelve las filas de `DATOS_MUNICIPIO` del distrito y eje pedidos; rechaza identificadores inválidos o ejes no permitidos con 400 y devuelve 404 cuando no hay indicadores. Esta rama añade `GET /api/distritos/:id/puntuacion`, que devuelve la media calculada por `Calculadora4ejes` y 404 si no hay ninguna nota válida.
+En `main` están disponibles `GET /api/health`, `GET /api/health/db` y `GET /api/distritos/:id/indicadores?eje=seguridad|salud|movilidad|servicios`. El filtro devuelve las filas de `DATOS_MUNICIPIO` del distrito y eje pedidos; rechaza identificadores inválidos o ejes no permitidos con 400 y devuelve 404 cuando no hay indicadores. También está disponible `GET /api/distritos/:id/puntuacion`, integrado mediante el PR #12, que devuelve la media calculada por `Calculadora4ejes` y 404 si no hay ninguna nota válida.
 
 El frontend React + Vite está integrado en `frontend/` y consume desde la API las puntuaciones de los cuatro ejes y la nota media por distrito. La verificación de integración se hizo en local, con Express en el puerto 5000 y Vite en el 3000. La semilla opcional `frontend/datos-demo/semilla-demo.sql` añade 28 indicadores sintéticos identificados como datos de demostración y actualiza las puntuaciones de ejemplo de los siete distritos; no son datos oficiales ni reales. Las puntuaciones por barrio, aire, ruido y sensores que muestra la web siguen siendo de demostración. La página estática `public/index.html` continúa enlazando al diagnóstico de salud.
 
